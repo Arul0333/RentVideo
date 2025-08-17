@@ -1,13 +1,14 @@
 package com.example.rentvideo.dto;
 
 import com.example.rentvideo.model.Role;
-import lombok.Data;
+import jakarta.validation.constraints.*;
+import lombok.*;
 
-@Data
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class RegisterRequest {
-    private String email;
-    private String password;
-    private String firstName;
-    private String lastName;
-    private Role role;
+    @Email @NotBlank private String email;
+    @NotBlank @Size(min = 6) private String password;
+    @NotBlank private String firstName;
+    @NotBlank private String lastName;
+    private Role role; // optional, defaults to CUSTOMER
 }

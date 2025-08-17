@@ -2,11 +2,11 @@ package com.example.rentvideo.service;
 
 import com.example.rentvideo.dto.VideoRequest;
 import com.example.rentvideo.dto.VideoResponse;
-import com.example.rentvideo.exception.VideoNotFoundException;
 import com.example.rentvideo.model.Video;
 import com.example.rentvideo.repository.VideoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -15,48 +15,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class VideoServiceImpl implements VideoService {
 
-    private final VideoRepository videoRepository;
+    private final VideoRepository repo;
 
     @Override
-    public List<VideoResponse> getAllVideos() {
-        return videoRepository.findAll().stream()
-                .map(v -> new VideoResponse(v.getId(), v.getTitle(), v.getDirector(), v.getGenre(), v.isAvailable()))
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public VideoResponse createVideo(VideoRequest request) {
-        Video video = Video.builder()
-                .title(request.getTitle())
-                .director(request.getDirector())
-                .genre(request.getGenre())
-                .available(true)
-                .build();
-        videoRepository.save(video);
-        return new VideoResponse(video.getId(), video.getTitle(), video.getDirector(), video.getGenre(), video.isAvailable());
-    }
-
-    @Override
-    public VideoResponse updateVideo(Long id, VideoRequest request) {
-        Video video = videoRepository.findById(id)
-                .orElseThrow(() -> new VideoNotFoundException("Video not found with id " + id));
-        video.setTitle(request.getTitle());
-        video.setDirector(request.getDirector());
-        video.setGenre(request.getGenre());
-        videoRepository.save(video);
-        return new VideoResponse(video.getId(), video.getTitle(), video.getDirector(), video.getGenre(), video.isAvailable());
-    }
-
-    @Override
-    public void deleteVideo(Long id) {
-        Video video = videoRepository.findById(id)
-                .orElseThrow(() -> new VideoNotFoundException("Video not found with id " + id));
-        videoRepository.delete(video);
-    }
-
-    @Override
-    public List<VideoResponse> getVideosByGenre(String genre) {
-        return videoRepository.findByGenre(genre).stream()
+    public List<VideoResponse> listAvailable() {
+        return repo.findByAvailableTrue().stream()
                 .map(v -> new VideoResponse(
                         v.getId(),
                         v.getTitle(),
@@ -67,4 +30,37 @@ public class VideoServiceImpl implements VideoService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    @Transactional
+    public Video create(VideoRequest r) {
+        Video v = Video.builder()
+                .title(r.getTitle())
+                .director(r.getDirector())
+                .genre(r.getGenre())
+                .available(true)
+                .build();
+        return repo.save(v);
+    }
+
+    @Override
+    public Video getOrThrow(Long id) {
+        return repo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Video not found"));
+    }
+
+    @Override
+    @Transactional
+    public Video update(Long id, VideoRequest r) {
+        Video v = getOrThrow(id);
+        v.setTitle(r.getTitle());
+        v.setDirector(r.getDirector());
+        v.setGenre(r.getGenre());
+        return repo.save(v);
+    }
+
+    @Override
+    @Transactional
+    public void delete(Long id) {
+        repo.delete(getOrThrow(id));
+    }
 }

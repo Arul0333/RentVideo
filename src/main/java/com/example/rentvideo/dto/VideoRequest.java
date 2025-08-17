@@ -1,14 +1,11 @@
 package com.example.rentvideo.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import jakarta.validation.constraints.NotBlank;
+import lombok.*;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor
 public class VideoRequest {
-    private String title;
-    private String director;
-    private String genre;
+    @NotBlank private String title;
+    @NotBlank private String director;
+    @NotBlank private String genre;
 }
